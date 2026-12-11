@@ -117,6 +117,7 @@ object Diagnostics {
                 is VlessConfig.Link -> listOfNotNull(v.protocol, v.transport, v.security, v.flow).joinToString(" ")
                 VlessConfig.Json -> "Xray JSON config"
                 VlessConfig.Invalid -> if (profile.vless.isBlank()) "none set" else "not readable"
+                null -> "none set"
             }
 
         val me = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)
