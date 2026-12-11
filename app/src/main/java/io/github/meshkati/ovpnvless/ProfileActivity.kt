@@ -149,12 +149,23 @@ class ProfileActivity : Activity() {
         hopVless.showSwitch(vless != null)
         hopVless.switch.isChecked = profile.useVless
         hopVless.switch.isEnabled = !(active && running)
+        // Switch contentDescription adapts to the protocol.
+        hopVless.switch.contentDescription = when (vless) {
+            is VlessConfig.Link -> if (vless.protocol == VlessConfig.VLESS) getString(R.string.use_vless) else getString(R.string.use_proxy)
+            else -> getString(R.string.use_vless)
+        }
+        val label = vlessLabel(this, vless)
+        // "Off · OpenVPN only" adapts for proxies.
+        val offText = if (vless is VlessConfig.Link && vless.protocol != VlessConfig.VLESS) {
+            getString(R.string.hop_proxy_off)
+        } else {
+            getString(R.string.hop_vless_off)
+        }
         when {
             vless == null -> hopVless.bind(2, getString(R.string.add_vless_label), getString(R.string.add_vless),
                 getString(R.string.add_vless_meta), HopView.State.ADD)
-            !profile.useVless -> hopVless.bind(2, getString(R.string.hop_vless), vlessName(this, vless),
-                getString(R.string.hop_vless_off), HopView.State.OFF)
-            else -> hopVless.bind(2, getString(R.string.hop_vless), vlessName(this, vless), vlessSummary(this, vless),
+            !profile.useVless -> hopVless.bind(2, label, vlessName(this, vless), offText, HopView.State.OFF)
+            else -> hopVless.bind(2, label, vlessName(this, vless), vlessSummary(this, vless),
                 if (vless == VlessConfig.Invalid) HopView.State.ERROR else HopView.State.IDLE)
         }
 

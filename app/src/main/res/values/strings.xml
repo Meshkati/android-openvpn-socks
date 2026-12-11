@@ -39,6 +39,8 @@
     <!-- Home: route card -->
     <string name="hop_openvpn">OpenVPN</string>
     <string name="hop_vless">VLESS</string>
+    <string name="hop_socks">SOCKS</string>
+    <string name="hop_http">HTTP</string>
     <string name="hop_step">Step %1$d</string>
     <string name="add_openvpn">Add OpenVPN config</string>
     <string name="add_openvpn_meta">Import a .ovpn file</string>
@@ -55,7 +57,9 @@
     <string name="hop_stopped">Stopped</string>
     <string name="hop_vless_failed">Couldn\'t start</string>
     <string name="hop_vless_off">Off · OpenVPN only</string>
+    <string name="hop_proxy_off">Off · OpenVPN only</string>
     <string name="use_vless">Use VLESS</string>
+    <string name="use_proxy">Use proxy</string>
     <string name="hop_sign_in_failed">Sign-in failed</string>
     <string name="hop_unreachable">Not reachable</string>
     <string name="hop_certificate">Certificate doesn\'t match</string>
@@ -254,6 +258,7 @@
     <string name="profiles_title">Profiles</string>
     <string name="profiles_unnamed">My profile</string>
     <string name="profiles_header_vless">Profile · OpenVPN → VLESS</string>
+    <string name="profiles_header_proxy">Profile · OpenVPN → proxy</string>
     <string name="profiles_header_openvpn">Profile · OpenVPN only</string>
     <string name="profiles_header_not_set_up">Profile · not set up</string>
     <string name="profiles_header_description">Profile in use: %1$s. Switch profiles</string>

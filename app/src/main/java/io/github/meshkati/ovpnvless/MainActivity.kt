@@ -555,7 +555,14 @@ class MainActivity : Activity() {
         profileName.text = activeName
         profileMeta.setText(when {
             profile == null -> R.string.profiles_header_not_set_up
-            route == Route.VIA_VLESS -> R.string.profiles_header_vless
+            route == Route.VIA_VLESS -> {
+                val vless = VlessConfig.parse(active.vless)
+                if (vless is VlessConfig.Link && vless.protocol != VlessConfig.VLESS) {
+                    R.string.profiles_header_proxy
+                } else {
+                    R.string.profiles_header_vless
+                }
+            }
             else -> R.string.profiles_header_openvpn
         })
         profileHeader.contentDescription = getString(R.string.profiles_header_description, activeName)
@@ -592,19 +599,30 @@ class MainActivity : Activity() {
     }
 
     private fun bindVless(vless: VlessConfig?, failure: Failure?, route: Route) {
-        val label = getString(R.string.hop_vless)
+        val label = vlessLabel(this, vless)
         // The switch is for a saved VLESS setting, and only between sessions.
         hopVless.showSwitch(vless != null)
         hopVless.switch.isChecked = useVless
         hopVless.switch.isEnabled = stage == Stage.NOT_SET_UP || stage == Stage.READY || stage == Stage.FAILED
+        // Switch contentDescription adapts to the protocol.
+        hopVless.switch.contentDescription = when (vless) {
+            is VlessConfig.Link -> if (vless.protocol == VlessConfig.VLESS) getString(R.string.use_vless) else getString(R.string.use_proxy)
+            else -> getString(R.string.use_vless)
+        }
         if (vless == null) {
             hopVless.bind(2, getString(R.string.add_vless_label), getString(R.string.add_vless),
                 getString(R.string.add_vless_meta), HopView.State.ADD)
             return
         }
         val value = vlessName(this, vless)
+        // "Off · OpenVPN only" adapts for proxies.
+        val offText = if (vless is VlessConfig.Link && vless.protocol != VlessConfig.VLESS) {
+            getString(R.string.hop_proxy_off)
+        } else {
+            getString(R.string.hop_vless_off)
+        }
         if (route == Route.OPENVPN_ONLY) {
-            hopVless.bind(2, label, value, getString(R.string.hop_vless_off), HopView.State.OFF)
+            hopVless.bind(2, label, value, offText, HopView.State.OFF)
             return
         }
         val summary = vlessSummary(this, vless)
@@ -657,6 +675,16 @@ fun failureShort(failure: Failure?) = when (failure) {
 fun openVpnSummary(context: Context, profile: ProfileInfo, username: String): String = buildString {
     append(context.getString(R.string.profile_meta, profile.protocol, profile.port))
     if (username.isNotBlank()) append(" · ").append(username.trim())
+}
+
+/** The hop label: "VLESS", "SOCKS" or "HTTP" based on the link's protocol. */
+fun vlessLabel(context: Context, vless: VlessConfig?): String = when (vless) {
+    is VlessConfig.Link -> when (vless.protocol) {
+        VlessConfig.SOCKS -> context.getString(R.string.hop_socks)
+        VlessConfig.HTTP -> context.getString(R.string.hop_http)
+        else -> context.getString(R.string.hop_vless)
+    }
+    else -> context.getString(R.string.hop_vless)
 }
 
 /** The VLESS server's host, or what kind of setting it is. */
